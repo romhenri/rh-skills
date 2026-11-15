@@ -19,6 +19,9 @@ My authored [Claude Code](https://docs.claude.com/en/docs/claude-code) skills. T
 **Review**
 
 - [assignment-checker](assignment-checker/SKILL.md): checks a finished document/code against the brief that assigned it, item by item.
+- [daily-review](daily-review/SKILL.md): summarizes one day's commits and edits across the repo or its subfolders, TL;DR first, then offers slides.
+- [week-review](week-review/SKILL.md): same as daily-review over the last 7 days, grouped into the week's threads per project.
+- [sprint-review](sprint-review/SKILL.md): reviews the last 15 days and builds a slide deck for a 20-minute sprint review meeting.
 
 **Git Ops**
 
