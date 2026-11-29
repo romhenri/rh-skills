@@ -22,14 +22,20 @@ My authored [Claude Code](https://docs.claude.com/en/docs/claude-code) skills. T
 - [daily-review](daily-review/SKILL.md): summarizes one day's commits and edits across the repo or its subfolders, TL;DR first, then offers slides.
 - [week-review](week-review/SKILL.md): same as daily-review over the last 7 days, grouped into the week's threads per project.
 - [sprint-review](sprint-review/SKILL.md): reviews the last 15 days and builds a slide deck for a 20-minute sprint review meeting.
+- [report](report/SKILL.md): writes a short pt-BR product report of a PR or branch, TL;DR first, big points and what is pending.
 
 **Git Ops**
 
+- [commit](commit/SKILL.md): commits the current changes in one go, message in the repo's style. Quick version of atomic-commits.
+- [push](push/SKILL.md): same as commit, then pushes right away.
 - [atomic-commits](atomic-commits/SKILL.md): splits a pile of uncommitted changes into clean, atomic commits in a sensible order.
-- [atomic-prs](atomic-prs/SKILL.md): splits a branch that mixes features into one PR per feature, each holding exactly that feature's commits.
 - [gitignore](gitignore/SKILL.md): writes a .gitignore from what the repo actually contains, and untracks what slipped in.
 - [git-changes](git-changes/SKILL.md): builds a table of changed files with a pt-BR explanation of what was changed in each.
 - [git-track](git-track/SKILL.md): scans every repo under ~/Dev, ~/CDev, ~/DDev, ~/GameDev and ~/ADev for uncommitted changes and unpushed commits.
+
+**GitHub**
+
+- [atomic-prs](atomic-prs/SKILL.md): splits a branch that mixes features into one PR per feature, each holding exactly that feature's commits.
 - [github-graph](github-graph/SKILL.md): draws the last semester of the GitHub contribution graph in ASCII in the terminal, with total, streak and best day.
 - [github-desc](github-desc/SKILL.md): generates 5 GitHub "About" descriptions from the repo, applies the pick with `gh repo edit`.
 
