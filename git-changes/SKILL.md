@@ -1,6 +1,6 @@
 ---
 name: git-changes
-description: Read the diff and return a Markdown table with two columns, File (relative path) and Changes (a short explanation in Brazilian Portuguese of what was changed in that file). Covers uncommitted changes by default, or a commit, branch or range when the user names one. Use this whenever the user asks "o que mudou", "o que foi mexido", "explica as mudanças", "tabela das mudanças", "resume o diff", wants a per-file summary of changes in Portuguese, or invokes git-changes by name. For the raw +/- line counts, that is git-status.
+description: Read the diff and return a Markdown table with two columns, File (relative path) and Changes (a short explanation in Brazilian Portuguese of what was changed in that file). Covers uncommitted changes by default, or a commit, branch or range when the user names one. Use this whenever the user asks "o que mudou", "o que foi mexido", "explica as mudanças", "tabela das mudanças", "resume o diff", wants a per-file summary of changes in Portuguese, or invokes git-changes by name.
 allowed-tools: Bash(git:*)
 ---
 
