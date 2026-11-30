@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Print the git state of every repo under the given roots (default: ~/Dev, ~/CDev, ~/DDev, ~/GameDev, ~/ADev).
+# Print the git state of every repo under the given roots (default: ~/Dev, ~/CDev, ~/DDev, ~/GameDev, ~/ADev, ~/ODev).
 # Local only: no fetch, so "behind upstream" is not reported.
 set -uo pipefail
 
 roots=("$@")
-[[ ${#roots[@]} -eq 0 ]] && roots=("$HOME/Dev" "$HOME/CDev" "$HOME/DDev" "$HOME/GameDev" "$HOME/ADev")
+[[ ${#roots[@]} -eq 0 ]] && roots=("$HOME/Dev" "$HOME/CDev" "$HOME/DDev" "$HOME/GameDev" "$HOME/ADev" "$HOME/ODev")
 
 printf '%-45s %-22s %-8s %-9s %s\n' REPO BRANCH CHANGES UNPUSHED NOTE
 for root in "${roots[@]}"; do

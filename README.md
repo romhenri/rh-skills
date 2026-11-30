@@ -32,7 +32,7 @@ My authored [Claude Code](https://docs.claude.com/en/docs/claude-code) skills. T
 - [gitignore](gitignore/SKILL.md): writes a .gitignore from what the repo actually contains, and untracks what slipped in.
 - [git-changes](git-changes/SKILL.md): builds a table of changed files with a pt-BR explanation of what was changed in each.
 - [git-status](git-status/SKILL.md): shows every file changed since the last commit with +/- lines, and marks which ones Claude edited.
-- [git-track](git-track/SKILL.md): scans every repo under ~/Dev, ~/CDev, ~/DDev, ~/GameDev and ~/ADev for uncommitted changes and unpushed commits.
+- [git-track](git-track/SKILL.md): scans every repo under ~/Dev, ~/CDev, ~/DDev, ~/GameDev, ~/ADev and ~/ODev for uncommitted changes and unpushed commits.
 - [github-graph](github-graph/SKILL.md): draws the last semester of the GitHub contribution graph in ASCII in the terminal, with total, streak and best day.
 - [github-desc](github-desc/SKILL.md): generates 5 GitHub "About" descriptions from the repo, applies the pick with `gh repo edit`.
 

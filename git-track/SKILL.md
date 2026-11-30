@@ -1,6 +1,6 @@
 ---
 name: git-track
-description: Scan every git repo under ~/Dev, ~/CDev, ~/DDev, ~/GameDev and ~/ADev and report which ones have uncommitted changes or commits that were never pushed. Use this whenever the user asks for the git status of all their projects, "what haven't I committed", "what haven't I pushed", "is everything pushed", "which repos are dirty", wants a sweep before switching machines or wiping a disk, or mentions git-track by name. Also use when they name other folders to scan the same way.
+description: Scan every git repo under ~/Dev, ~/CDev, ~/DDev, ~/GameDev, ~/ADev and ~/ODev and report which ones have uncommitted changes or commits that were never pushed. Use this whenever the user asks for the git status of all their projects, "what haven't I committed", "what haven't I pushed", "is everything pushed", "which repos are dirty", wants a sweep before switching machines or wiping a disk, or mentions git-track by name. Also use when they name other folders to scan the same way.
 ---
 
 # git-track
