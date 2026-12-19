@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
 # Interactive picker: arrows/j/k move, space toggles, enter applies, q aborts.
-# Selected skills get linked into the global skills dir; deselected ones get unlinked.
+# Selected skills get linked into the global skills dir (plus ~/.agents/skills when Codex is installed);
+# deselected ones get unlinked.
 set -uo pipefail
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 dest="${CLAUDE_SKILLS_DIR:-$HOME/.claude/skills}"
+dests=("$dest")
+command -v codex >/dev/null && dests+=("${CODEX_SKILLS_DIR:-$HOME/.agents/skills}")
 
 names=()
 for s in "$repo"/*/SKILL.md; do names+=("$(basename "$(dirname "$s")")"); done
@@ -53,19 +56,22 @@ while true; do
 done
 
 cleanup
-for i in "${!names[@]}"; do
-  name="${names[$i]}"
-  target="$dest/$name"
-  if [ "${sel[$i]}" -eq 1 ]; then
-    if [ -e "$target" ] && [ ! -L "$target" ]; then
-      echo "skip    $name (real directory already at $target)" >&2
-    else
-      mkdir -p "$dest"
-      ln -sfn "$repo/$name" "$target"
-      echo "linked  $name"
+for dest in "${dests[@]}"; do
+  [ ${#dests[@]} -gt 1 ] && echo "== $dest"
+  for i in "${!names[@]}"; do
+    name="${names[$i]}"
+    target="$dest/$name"
+    if [ "${sel[$i]}" -eq 1 ]; then
+      if [ -e "$target" ] && [ ! -L "$target" ]; then
+        echo "skip    $name (real directory already at $target)" >&2
+      else
+        mkdir -p "$dest"
+        ln -sfn "$repo/$name" "$target"
+        echo "linked  $name"
+      fi
+    elif [[ "$target" -ef "$repo/$name" ]] && [ -L "$target" ]; then
+      rm "$target"                                  # only ever removes our own link
+      echo "removed $name"
     fi
-  elif [[ "$target" -ef "$repo/$name" ]] && [ -L "$target" ]; then
-    rm "$target"                                  # only ever removes our own link
-    echo "removed $name"
-  fi
+  done
 done

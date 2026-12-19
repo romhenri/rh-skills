@@ -53,3 +53,5 @@ My authored [Claude Code](https://docs.claude.com/en/docs/claude-code) skills. T
 `soft-install.sh` is an interactive picker: the skills you select get linked, the ones you deselect get unlinked.
 
 `verify.sh` checks that all skills are symlinked into `~/.claude/skills/` and that they are up to date with this repo.
+
+When `codex` is on your `PATH`, all three scripts also do the same for `~/.agents/skills/`, where Codex reads skills. Override the folders with `CLAUDE_SKILLS_DIR` and `CODEX_SKILLS_DIR`.
