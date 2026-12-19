@@ -50,6 +50,6 @@ My authored [Claude Code](https://docs.claude.com/en/docs/claude-code) skills. T
 
 `install.sh` symlinks all skills into `~/.claude/skills/`. You can also symlink individual skills into that directory, or copy them there.
 
-`softlink.sh` symlinks all skills into `~/.claude/skills/` but does not overwrite existing ones, so you can keep your own edits in place.
+`soft-install.sh` is an interactive picker: the skills you select get linked, the ones you deselect get unlinked.
 
 `verify.sh` checks that all skills are symlinked into `~/.claude/skills/` and that they are up to date with this repo.
