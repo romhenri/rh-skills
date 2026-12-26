@@ -179,10 +179,13 @@
   .btn-keep { background: #80b59c; color: #06291a; }
   .btn-rename { right: 0; }
   .btn-undo { left: 0; transition: transform .12s; }
-  .btn-undo, .btn-rename { position: absolute; width: 52px; height: 52px; background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+  .btn-undo, .btn-order, .btn-rename { position: absolute; width: 52px; height: 52px; background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
   .btn-undo:not(:disabled):hover, .btn-rename:hover { color: var(--text); }
   .btn-undo:disabled { opacity: .35; cursor: default; transform: none; }
 
+  .btn-order { left: 62px; }
+  .btn-order:hover, .btn-order:focus-within { color: var(--text); border-color: currentColor; }
+  .btn-order select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
   @media (max-width: 500px) {
     .actions { gap: 6px; }
     .actions .action-btn { position: relative; inset: auto; flex-shrink: 1; }
@@ -351,6 +354,17 @@
     <button class="action-btn btn-undo" id="undoBtn" onclick="undo()" disabled title="Undo (U)">
       <span class="ico"><svg class="icon"><use href="#i-undo"/></svg></span>
     </button>
+    <label class="action-btn btn-order" title="Change file order">
+      <span class="ico"><svg class="icon" viewBox="0 0 24 24"><path d="M6 20V4m-4 4 4-4 4 4m8-4v16m-4-4 4 4 4-4"/></svg></span>
+      <select id="fileOrder" aria-label="Change file order" onchange="changeOrder(this)">
+        <option value="name">Name (A to Z)</option>
+        <option value="reverse">Name (Z to A)</option>
+        <option value="newest">Newest modified first</option>
+        <option value="oldest">Oldest modified first</option>
+        <option value="largest">Largest first</option>
+        <option value="smallest">Smallest first</option>
+      </select>
+    </label>
     <button class="action-btn btn-delete" onclick="act('delete')" title="Delete (←)">
       <span class="ico"><svg class="icon"><use href="#i-trash"/></svg></span><span class="lbl">DELETE</span>
     </button>
@@ -463,6 +477,7 @@ async function startSession() {
     allFiles = data.files;
     donePaths = new Set();
     filterExt = '';
+    $('fileOrder').value = fileOrder = 'name';
     files = allFiles.slice();
     currentDir = data.dir;
     stats = { keep: 0, del: 0, move: 0, ren: 0, freed: 0 };
@@ -593,9 +608,29 @@ function renderFilterOptions() {
   sel.value = filterExt;
 }
 
+let fileOrder = 'name';
+const compareFiles = {
+  name: (a, b) => a.name.localeCompare(b.name),
+  reverse: (a, b) => b.name.localeCompare(a.name),
+  newest: (a, b) => b.mtime - a.mtime,
+  oldest: (a, b) => a.mtime - b.mtime,
+  largest: (a, b) => b.size - a.size,
+  smallest: (a, b) => a.size - b.size,
+};
+
+function changeOrder(select) {
+  if (busy) { select.value = fileOrder; return; }
+  fileOrder = select.value;
+  applyFilter();
+  renderStack();
+  toast(select.selectedOptions[0].textContent);
+  select.blur();
+}
+
 function applyFilter() {
   const remaining = allFiles.filter(f => !donePaths.has(f.path));
   files = filterExt ? remaining.filter(f => f.ext === filterExt) : remaining;
+  files.sort(compareFiles[fileOrder]);
 }
 
 function setFilter(ext) {
@@ -897,7 +932,7 @@ document.addEventListener('keydown', (e) => {
     if ($('picker').classList.contains('active') && e.key === 'Enter' && document.activeElement === $('dirInput')) startSession();
     return;
   }
-  if (e.target.tagName === 'INPUT') return;
+  if (e.target.matches('input, select')) return;
   if (e.key === 'ArrowLeft') { e.preventDefault(); act('delete'); }
   else if (e.key === 'ArrowRight') { e.preventDefault(); act('keep'); }
   else if (e.key.toLowerCase() === 'r') { e.preventDefault(); openRename(); }
