@@ -39,6 +39,10 @@ My authored [Claude Code](https://docs.claude.com/en/docs/claude-code) skills. T
 - [github-graph](github-graph/SKILL.md): draws the last semester of the GitHub contribution graph in ASCII in the terminal, with total, streak and best day.
 - [github-desc](github-desc/SKILL.md): generates 5 GitHub "About" descriptions from the repo, applies the pick with `gh repo edit`.
 
+**Files**
+
+- [file-sweep](file-sweep/SKILL.md): opens the File Sweep swipe app on a folder, preselected, so I triage every file myself.
+
 **Writing**
 
 - [enrich](enrich/SKILL.md): enriches an existing text by filling gaps, sharpening vague passages and explaining terms, while keeping its structure and voice.
