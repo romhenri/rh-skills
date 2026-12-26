@@ -87,7 +87,7 @@
   /* ============ game screen ============ */
   #game { padding: 16px 16px 20px; gap: 12px; }
   .topbar { width: min(680px, 100%); display: flex; align-items: center; gap: 14px; }
-  .topbar .folder { font-size: 14px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
+  .stats .folder { padding-right: 10px; border-right: 1px solid var(--border); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
   .topbar .counter { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 700; white-space: nowrap; }
   .progress { flex: 1; height: 8px; background: var(--surface2); border-radius: 99px; overflow: hidden; }
   .progress > div { height: 100%; width: 0%; background: var(--accent); border-radius: 99px; transition: width .3s; }
@@ -99,7 +99,7 @@
   }
   .filter-select:hover { border-color: var(--border-strong); }
 
-  .stats { display: flex; gap: 10px; font-size: 13px; color: var(--muted); }
+  .stats { display: flex; max-width: min(680px, 100%); align-items: center; justify-content: center; flex-wrap: wrap; white-space: nowrap; gap: 10px; font-size: 13px; color: var(--muted); }
   .stats b { color: var(--text); font-variant-numeric: tabular-nums; }
   .stats .freed b { color: var(--green); }
 
@@ -168,33 +168,42 @@
   .actions { width: min(680px, 100%); position: relative; display: flex; gap: 18px; align-items: center; justify-content: center; }
   .action-btn {
     border-radius: 999px; font-weight: 800; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    transition: transform .12s, box-shadow .12s; color: #fff; gap: 3px;
+    color: #fff; gap: 3px;
   }
-  .action-btn:hover { transform: scale(1.09); }
-  .action-btn:active { transform: scale(.94); }
+  .btn-undo:hover { transform: scale(1.09); }
+  .btn-undo:active { transform: scale(.94); }
   .action-btn .ico { font-size: 26px; line-height: 1; display: flex; }
   .action-btn .lbl { font-family: var(--font-display); font-size: 11px; letter-spacing: 1px; }
-  .btn-delete { width: 84px; height: 84px; background: var(--red); box-shadow: 0 1px 0 rgba(255,255,255,.25) inset, 0 8px 26px rgba(240,86,92,.3); }
-  .btn-keep   { width: 84px; height: 84px; background: var(--green); box-shadow: 0 1px 0 rgba(255,255,255,.3) inset, 0 8px 26px rgba(63,207,142,.28); color: #06291a; }
-  .btn-rename { width: 84px; height: 84px; background: var(--yellow); box-shadow: 0 1px 0 rgba(255,255,255,.3) inset, 0 8px 26px rgba(243,180,67,.25); color: #3d2a00; }
-  .btn-undo   { position: absolute; left: 0; width: 52px; height: 52px; background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
-  .btn-undo:not(:disabled):hover { color: var(--text); }
+  .btn-delete, .btn-keep { width: 84px; height: 84px; }
+  .btn-delete { background: #b2575c; }
+  .btn-keep { background: #80b59c; color: #06291a; }
+  .btn-rename { right: 0; }
+  .btn-undo { left: 0; transition: transform .12s; }
+  .btn-undo, .btn-rename { position: absolute; width: 52px; height: 52px; background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+  .btn-undo:not(:disabled):hover, .btn-rename:hover { color: var(--text); }
   .btn-undo:disabled { opacity: .35; cursor: default; transform: none; }
 
+  @media (max-width: 500px) {
+    .actions { gap: 6px; }
+    .actions .action-btn { position: relative; inset: auto; flex-shrink: 1; }
+    .actions .action-btn:not(.btn-delete, .btn-keep) { width: 40px; height: auto; aspect-ratio: 1; }
+    .actions .btn-delete, .actions .btn-keep { height: auto; aspect-ratio: 1; }
+  }
+
   /* destinations */
-  .destinations { width: min(680px, 100%); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 4px 2px 6px; }
+  .destinations { width: min(680px, 100%); display: flex; gap: 5px; align-items: center; flex-wrap: wrap; padding: 4px 2px 6px; }
   .dest-chip {
     position: relative;
     background: var(--surface); border: 1px solid var(--border); color: var(--text);
-    border-radius: var(--r-md); padding: 9px 14px; font-size: 13px; white-space: nowrap;
-    display: flex; align-items: center; gap: 8px; transition: all .15s;
+    border-radius: var(--r-md); padding: 5px 9px; font-size: 12px; white-space: nowrap;
+    display: flex; align-items: center; gap: 5px; transition: all .15s;
   }
   .dest-chip:hover { border-color: var(--border-strong); background: var(--hover); transform: translateY(-2px); }
   .dest-chip .key {
     background: var(--surface2); border: 1px solid var(--border); border-radius: var(--r-sm);
-    font-family: var(--font-mono); font-size: 11px; padding: 1px 6px; color: var(--accent); font-weight: 700;
+    font-family: var(--font-mono); font-size: 10px; padding: 0 4px; color: var(--accent); font-weight: 700;
   }
-  .dest-chip .rm { color: var(--muted); font-size: 14px; padding: 0 2px; display: flex; }
+  .dest-chip .rm { color: var(--muted); font-size: 12px; padding: 0 1px; display: flex; }
   .dest-chip .rm:hover { color: var(--red); }
   .dest-add { border-style: dashed; border-color: var(--border-strong); color: var(--muted); }
 
@@ -203,7 +212,7 @@
      (which was causing the flicker). Delayed reveal so a quick mouse
      pass-over doesn't trigger it; hides instantly on leave. */
   .dest-hover-actions {
-    position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%);
+    position: absolute; left: max(58px, 50%); bottom: 100%; transform: translateX(-50%);
     display: flex; gap: 4px; padding: 5px;
     background: var(--surface2); border: 1px solid var(--border-strong); border-radius: var(--r-md);
     box-shadow: 0 8px 20px rgba(0,0,0,.4);
@@ -218,7 +227,7 @@
   .dico {
     background: var(--surface2); border: 1px solid var(--border); color: var(--muted);
     font-size: 10px; font-weight: 700; letter-spacing: .3px; text-transform: uppercase;
-    padding: 3px 7px; border-radius: var(--r-sm); white-space: nowrap;
+    padding: 3px 5px; border-radius: var(--r-sm); white-space: nowrap;
   }
   .dico:hover { color: var(--text); border-color: var(--border-strong); }
 
@@ -255,7 +264,7 @@
   #done .summary .num { font-family: var(--font-display); font-variant-numeric: tabular-nums; font-size: 32px; font-weight: 800; }
   #done .summary .lab { font-size: 13px; color: var(--muted); }
 
-  .kbd-hints { color: var(--muted); font-size: 12px; display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+  .kbd-hints { color: var(--muted); font-size: 12px; display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; align-items: center; }
   .kbd-hints kbd { background: var(--surface2); border: 1px solid var(--border); border-bottom-width: 2px; border-radius: var(--r-sm); padding: 1px 6px; font-family: var(--font-mono); font-size: 11px; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 </style>
@@ -323,12 +332,12 @@
 <div id="game" class="screen">
   <div class="topbar">
     <button class="btn-exit" onclick="exitSession()">← Exit</button>
-    <span class="folder" id="folderLabel"></span>
     <div class="progress"><div id="progressFill"></div></div>
     <span class="counter" id="counter"></span>
     <select id="filterFormat" class="filter-select" onchange="setFilter(this.value)" title="Filter by file format"></select>
   </div>
   <div class="stats">
+    <span class="folder" id="folderLabel"></span>
     <span><svg class="icon"><use href="#i-check"/></svg> kept <b id="statKeep">0</b></span>
     <span><svg class="icon"><use href="#i-trash"/></svg> deleted <b id="statDel">0</b></span>
     <span><svg class="icon"><use href="#i-box"/></svg> moved <b id="statMove">0</b></span>
@@ -348,8 +357,8 @@
     <button class="action-btn btn-keep" onclick="act('keep')" title="Keep (→)">
       <span class="ico"><svg class="icon"><use href="#i-check"/></svg></span><span class="lbl">KEEP</span>
     </button>
-    <button class="action-btn btn-rename" onclick="openRename()" title="Rename (R)">
-      <span class="ico"><svg class="icon"><use href="#i-edit"/></svg></span><span class="lbl">RENAME</span>
+    <button class="action-btn btn-rename" onclick="openRename()" aria-label="Rename" title="Rename (R)">
+      <span class="ico"><svg class="icon"><use href="#i-edit"/></svg></span>
     </button>
   </div>
 
