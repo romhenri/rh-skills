@@ -203,6 +203,7 @@
   #agentForm input { accent-color: var(--accent); }
   #agentForm small { color: var(--muted); line-height: 1.5; }
   #agentResult { max-height: 32vh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
+  #agentMovePath { display: block; overflow-wrap: anywhere; margin: 6px 0 12px; }
   #agentResult:empty { display: none; }
   #agentResult.error { color: var(--red); }
   #agentRun:disabled { opacity: .5; cursor: wait; }
@@ -442,7 +443,13 @@
     <textarea id="agentPrompt" required maxlength="12000" rows="4" placeholder="Summarize this file and suggest a clearer name." autofocus></textarea>
     <label><input type="checkbox" id="agentEdit"> Save an edited copy beside the original</label>
     <div id="agentResult" role="status" tabindex="0"></div>
-    <footer><small>The agent may send file contents to its provider.</small>
+    <section id="agentMove" hidden>
+      Move original to this folder?
+      <strong id="agentMovePath"></strong>
+      <small>Missing folders will be created. You can undo the move in History.</small>
+      <button type="button" class="btn-primary" id="confirmMove">Move</button>
+    </section>
+    <footer><small>The agent may send file contents to its provider. Moves require confirmation.</small>
       <button id="agentRun" class="btn-primary">Run</button>
     </footer>
   </form>
@@ -826,7 +833,7 @@ function flyOff(direction, cb) {
 }
 
 // ---------- actions ----------
-async function act(action, dest) {
+async function act(action, dest, createFolder = false) {
   if (busy || !files.length) return;
   const f = files[0];
   busy = true;
@@ -844,7 +851,7 @@ async function act(action, dest) {
       flyOff('left', advance);
       toast(`"${f.name}" → Trash`);
     } else if (action === 'move') {
-      const r = await post('/api/action', { action: 'move', filePath: f.path, dest });
+      const r = await post('/api/action', { action: 'move', filePath: f.path, dest, createFolder });
       stats.move++;
       actions.push({ type: 'move', file: f, from: f.path, to: r.newPath });
       bumpCombo();
@@ -882,6 +889,7 @@ let agentRequest;
 function openAgent() {
   if (busy || !files.length) return;
   const file = files[0];
+  $('agentMove').hidden = true;
   $('agentFile').textContent = file.name;
   $('agentFile').title = file.path;
   $('agentResult').textContent = '';
@@ -890,6 +898,12 @@ function openAgent() {
   $('agentDialog').showModal();
 }
 
+$('agentForm').oninput = () => { $('agentMove').hidden = true; };
+$('confirmMove').onclick = () => {
+  if (busy || $('agentMove').hidden) return;
+  $('agentDialog').close();
+  act('move', $('agentMovePath').textContent, true);
+};
 $('agentClose').onclick = () => {
   if (agentRequest) agentRequest.abort();
   else $('agentDialog').close();
@@ -907,6 +921,7 @@ $('agentForm').onsubmit = async event => {
   controls.forEach(id => $(id).disabled = true);
   $('agentClose').textContent = 'Stop';
   result.className = '';
+  $('agentMove').hidden = true;
   result.textContent = 'Working…';
   try {
     const data = await api('/api/agent', {
@@ -914,6 +929,12 @@ $('agentForm').onsubmit = async event => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ agent: $('agentChoice').value, filePath: files[0].path, prompt, edit })
     });
+    if (data.moveTo) {
+      result.textContent = '';
+      $('agentMovePath').textContent = data.moveTo;
+      $('agentMove').hidden = false;
+      return;
+    }
     const status = data.saved ? 'Saved: ' + data.saved : edit ? 'No edited copy saved.' : '';
     result.textContent = [status, data.output].filter(Boolean).join('\n\n') || 'No response.';
     result.scrollTop = 0;

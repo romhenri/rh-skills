@@ -229,7 +229,7 @@ const routes = {
   },
 
   'POST /api/action': async (req, res) => {
-    const { action, filePath, newName, dest, identity } = await readBody(req);
+    const { action, filePath, newName, dest, identity, createFolder } = await readBody(req);
     const stat = await fsp.stat(filePath);
     if (!stat.isFile()) return json(res, 400, { error: 'Not a file' });
 
@@ -248,6 +248,13 @@ const routes = {
     }
     if (action === 'move') {
       const destAbs = path.resolve(expandHome(dest));
+      if (createFolder === true) {
+        if (req.headers.origin !== 'http://' + req.headers.host || req.headers['content-type'] !== 'application/json') {
+          return json(res, 403, { error: 'Use File Sweep on localhost.' });
+        }
+        if (destAbs === path.dirname(filePath)) return json(res, 400, { error: 'File is already in this folder' });
+        await fsp.mkdir(destAbs, { recursive: true });
+      }
       if (!fs.existsSync(destAbs) || !fs.statSync(destAbs).isDirectory()) {
         return json(res, 400, { error: 'Destination is not a directory' });
       }
