@@ -2,6 +2,7 @@
 // File Sweep — local file triage server (zero dependencies)
 // Run: node server.js  →  http://localhost:4321
 
+const runAgent = require('./agent');
 const http = require('http');
 const fs = require('fs');
 const fsp = fs.promises;
@@ -213,6 +214,18 @@ const routes = {
       res.writeHead(200, { 'Content-Type': mime, 'Content-Length': stat.size, 'Accept-Ranges': 'bytes' });
       fs.createReadStream(filePath).pipe(res);
     }
+  },
+
+  'POST /api/agent': async (req, res) => {
+    const host = req.headers.host;
+    if (![HOST, 'localhost'].some(h => host === h + ':' + PORT) ||
+        req.headers.origin !== 'http://' + host || req.headers['content-type'] !== 'application/json') {
+      return json(res, 403, { error: 'Use File Sweep on localhost.' });
+    }
+    const controller = new AbortController();
+    res.on('close', () => controller.abort());
+    const body = await readBody(req);
+    json(res, 200, await runAgent(body, controller.signal));
   },
 
   'POST /api/action': async (req, res) => {
