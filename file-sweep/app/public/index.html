@@ -580,7 +580,7 @@ function renderFilterOptions() {
     applyFilter();
   }
   sel.innerHTML = '<option value="">All formats</option>' +
-    exts.map(e => `<option value="${e}">${e.slice(1).toUpperCase()}</option>`).join('');
+    exts.map(e => `<option value="${escapeHtml(e)}">${escapeHtml(e.slice(1).toUpperCase())}</option>`).join('');
   sel.value = filterExt;
 }
 
