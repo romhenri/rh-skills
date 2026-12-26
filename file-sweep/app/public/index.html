@@ -178,6 +178,13 @@
   .btn-delete { background: #b2575c; }
   .btn-keep { background: #80b59c; color: #06291a; }
   .btn-rename { right: 0; }
+  .history-btn, #historyDialog button { color: var(--text); background: var(--surface2); padding: 5px 9px; border-radius: var(--r-sm); font-size: 12px; }
+  .history-btn:hover, #historyDialog button:hover { background: var(--hover); }
+  #historyDialog { margin: auto; width: min(420px, 92vw); padding: 18px; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: var(--r-lg); }
+  #historyDialog::backdrop { background: #0009; }
+  #historyDialog header { display: flex; align-items: center; justify-content: space-between; }
+  #historyList { display: grid; gap: 5px; max-height: 50vh; overflow: auto; margin-top: 12px; }
+  #historyList button { text-align: left; padding: 10px; overflow-wrap: anywhere; }
   .btn-undo { left: 0; transition: transform .12s; }
   .btn-undo, .btn-order, .btn-rename { position: absolute; width: 52px; height: 52px; background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
   .btn-undo:not(:disabled):hover, .btn-rename:hover { color: var(--text); }
@@ -384,6 +391,7 @@
     <span><kbd>R</kbd> rename</span>
     <span><kbd>1-9</kbd> move to folder</span>
     <span><kbd>U</kbd> undo</span>
+    <button class="history-btn" onclick="openHistory()" disabled>History</button>
   </div>
 </div>
 
@@ -397,9 +405,14 @@
     <div><span class="num" style="color:var(--blue)" id="sumMove">0</span><span class="lab">moved</span></div>
     <div><span class="num" style="color:var(--yellow)" id="sumFreed">0 B</span><span class="lab">freed</span></div>
   </div>
+  <button class="history-btn" onclick="openHistory()">History</button>
   <button class="btn-primary" onclick="exitSession()">Organize another folder</button>
 </div>
 
+<dialog id="historyDialog" aria-labelledby="historyTitle">
+  <header><strong id="historyTitle">Undo through this action</strong><button onclick="$('historyDialog').close()">Cancel</button></header>
+  <div id="historyList"></div>
+</dialog>
 <div id="combo"></div>
 <div id="toast"></div>
 
@@ -412,7 +425,7 @@ let filterExt = '';      // '' = all formats
 let currentDir = '';
 let destinations = [];
 let stats = { keep: 0, del: 0, move: 0, ren: 0, freed: 0 };
-let lastAction = null;   // { type, file, from, to }
+const actions = [];
 let combo = 0, lastActTime = 0;
 let busy = false;
 
@@ -481,7 +494,7 @@ async function startSession() {
     files = allFiles.slice();
     currentDir = data.dir;
     stats = { keep: 0, del: 0, move: 0, ren: 0, freed: 0 };
-    lastAction = null; combo = 0;
+    actions.length = 0; updateUndoBtn(); combo = 0;
     $('folderLabel').innerHTML = icon('folder') + ' ' + escapeHtml(data.dir.split('/').pop());
     $('folderLabel').title = data.dir;
     showScreen('game');
@@ -492,7 +505,7 @@ async function startSession() {
   } catch (e) { toast(e.message, true); }
 }
 
-function exitSession() { showScreen('picker'); browseTo($('dirInput').value || '~'); }
+function exitSession() { if (busy) return; showScreen('picker'); browseTo($('dirInput').value || '~'); }
 
 function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -634,6 +647,7 @@ function applyFilter() {
 }
 
 function setFilter(ext) {
+  if (busy) { $('filterFormat').value = filterExt; return; }
   filterExt = ext;
   applyFilter();
   renderStack();
@@ -780,20 +794,20 @@ async function act(action, dest) {
   try {
     if (action === 'keep') {
       stats.keep++;
-      lastAction = { type: 'keep', file: f };
+      actions.push({ type: 'keep', file: f });
       bumpCombo();
       flyOff('right', advance);
     } else if (action === 'delete') {
-      await post('/api/action', { action: 'delete', filePath: f.path });
+      const r = await post('/api/action', { action: 'delete', filePath: f.path });
       stats.del++; stats.freed += f.size;
-      lastAction = { type: 'delete', file: f };
+      actions.push({ type: 'delete', file: f, from: f.path, to: r.newPath, identity: r.identity });
       bumpCombo();
       flyOff('left', advance);
       toast(`"${f.name}" → Trash`);
     } else if (action === 'move') {
       const r = await post('/api/action', { action: 'move', filePath: f.path, dest });
       stats.move++;
-      lastAction = { type: 'move', file: f, from: f.path, to: r.newPath };
+      actions.push({ type: 'move', file: f, from: f.path, to: r.newPath });
       bumpCombo();
       flyOff('down', advance);
       toast(`Moved → ${dest.split('/').pop()}`);
@@ -826,6 +840,7 @@ function finishSession() {
 
 // ---------- rename ----------
 function openRename() {
+  if (busy) return;
   const card = $('stack').querySelector('.card:not(.behind)');
   if (!card || !files.length) return;
   const overlay = card.querySelector('.rename-overlay');
@@ -839,65 +854,94 @@ function openRename() {
   input.onkeydown = async (e) => {
     e.stopPropagation();
     if (e.key === 'Escape') { overlay.classList.remove('open'); }
-    if (e.key === 'Enter') {
+    if (!busy && e.key === 'Enter') {
       const newName = input.value.trim();
       const f = files[0];
       if (!newName || newName === f.name) { overlay.classList.remove('open'); return; }
+      busy = true;
       try {
         const r = await post('/api/action', { action: 'rename', filePath: f.path, newName });
-        lastAction = { type: 'rename', file: { ...f }, from: f.path, to: r.newPath };
+        actions.push({ type: 'rename', file: { ...f }, from: f.path, to: r.newPath });
         f.path = r.newPath; f.name = newName;
         stats.ren++;
         renderStats(); updateUndoBtn();
         overlay.classList.remove('open');
         card.querySelector('.fname').textContent = newName;
         toast('Renamed');
-      } catch (err) { toast(err.message, true); }
+      } catch (err) { toast(err.message, true); } finally { busy = false; }
     }
   };
 }
 
 // ---------- undo ----------
 function updateUndoBtn() {
-  $('undoBtn').disabled = !lastAction || lastAction.type === 'delete';
-  $('undoBtn').title = lastAction && lastAction.type === 'delete'
-    ? 'Deleted files are in the macOS Trash' : 'Undo (U)';
+  $('undoBtn').disabled = !actions.length;
+  for (const btn of document.querySelectorAll('.history-btn')) {
+    btn.disabled = !actions.length;
+    btn.textContent = 'History (' + actions.length + ')';
+  }
 }
 
-function moveToFront(f) {
-  const idx = files.findIndex(x => x.path === f.path);
-  if (idx > 0) { files.splice(idx, 1); files.unshift(f); }
-  // idx === -1 means the current format filter excludes it — leave it out of view
+function openHistory() {
+  if (busy || !actions.length) return;
+  const list = $('historyList');
+  list.replaceChildren();
+  actions.slice().reverse().forEach((a, index) => {
+    const button = document.createElement('button');
+    const target = a.type === 'rename' ? ' → ' + a.to.split('/').pop() : '';
+    button.textContent = 'Undo ' + (index + 1) + ' · ' + a.type + ' · ' + a.file.name + target;
+    button.onclick = () => {
+      $('historyDialog').close();
+      undo(index + 1);
+    };
+    list.appendChild(button);
+  });
+  $('historyDialog').showModal();
+  list.scrollTop = 0;
 }
 
-async function undo() {
-  if (!lastAction || lastAction.type === 'delete') return;
-  const a = lastAction;
+async function undo(count = 1) {
+  if (busy || !actions.length) return;
+  busy = true;
+  let restored = 0;
+  let current;
   try {
-    if (a.type === 'keep') {
-      donePaths.delete(a.file.path);
-      applyFilter();
-      moveToFront(a.file);
-      stats.keep--;
-    } else if (a.type === 'move') {
-      await post('/api/action', { action: 'undo-move', filePath: a.to, dest: a.from });
-      a.file.path = a.from;
-      donePaths.delete(a.from);
-      applyFilter();
-      moveToFront(a.file);
-      stats.move--;
-    } else if (a.type === 'rename') {
-      await post('/api/action', { action: 'undo-rename', filePath: a.to, dest: a.from });
-      const cur = allFiles.find(f => f.path === a.to);
-      if (cur) { cur.path = a.from; cur.name = a.file.name; }
-      stats.ren--;
+    while (restored < count && actions.length) {
+      const a = actions.at(-1);
+      if (a.type !== 'keep') {
+        await post('/api/action', { action: 'undo-' + a.type, filePath: a.to, dest: a.from, identity: a.identity });
+      }
+      if (a.type === 'rename') {
+        current = allFiles.find(f => f.path === a.to);
+        Object.assign(current, a.file);
+        stats.ren--;
+      } else {
+        current = a.file;
+        donePaths.delete(current.path);
+        if (a.type === 'delete') {
+          stats.del--;
+          stats.freed -= current.size;
+        } else stats[a.type]--;
+      }
+      actions.pop();
+      restored++;
     }
-    lastAction = null;
-    combo = 0;
-    renderFilterOptions();
-    renderStats(); updateUndoBtn(); renderStack();
-    toast('Undone');
-  } catch (e) { toast(e.message, true); }
+    toast('Undone: ' + restored);
+  } catch (e) {
+    toast('Undone: ' + restored + ' · ' + e.message, true);
+  } finally {
+    busy = false;
+    if (restored) {
+      combo = 0;
+      if (filterExt && filterExt !== current.ext) filterExt = '';
+      applyFilter();
+      files.splice(files.indexOf(current), 1);
+      files.unshift(current);
+      showScreen('game');
+      renderFilterOptions();
+      renderStats(); updateUndoBtn(); renderStack();
+    }
+  }
 }
 
 // ---------- gamification ----------
@@ -928,6 +972,8 @@ function toast(msg, isErr) {
 
 // ---------- keyboard ----------
 document.addEventListener('keydown', (e) => {
+  if ($('historyDialog').open) return;
+  if ($('done').classList.contains('active') && e.key.toLowerCase() === 'u') return undo();
   if (!$('game').classList.contains('active')) {
     if ($('picker').classList.contains('active') && e.key === 'Enter' && document.activeElement === $('dirInput')) startSession();
     return;
